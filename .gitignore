@@ -1,0 +1,56 @@
+# ---- Secrets & environment (never commit) ----
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+key.properties
+service-account*.json
+*-service-account*.json
+*credentials*.json
+.runtimeconfig.json
+
+# ---- Local tools (installed inside this project per AGENTS.md) ----
+tools/
+
+# ---- macOS / editors ----
+.DS_Store
+.idea/
+*.iml
+*.swp
+.vscode/
+
+# ---- Flutter / Dart ----
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+build/
+coverage/
+
+# ---- Android ----
+android/.gradle/
+android/local.properties
+android/app/debug/
+android/app/profile/
+android/app/release/
+
+# ---- iOS / macOS ----
+ios/Pods/
+ios/.symlinks/
+ios/Flutter/Generated.xcconfig
+ios/Flutter/flutter_export_environment.sh
+**/xcuserdata/
+macos/Pods/
+macos/Flutter/ephemeral/
+
+# ---- Firebase / Node ----
+.firebase/
+firebase-debug.log*
+firestore-debug.log*
+ui-debug.log*
+node_modules/
