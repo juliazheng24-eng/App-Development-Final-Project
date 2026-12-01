@@ -44,9 +44,33 @@ void main() {
       expect(r.map((e) => e.id), ['latte']);
     });
 
-    test('favorites first, then most recently updated', () {
+    test('equal ratings are sorted alphabetically', () {
       final r = filterRecipes(recipes);
-      expect(r.map((e) => e.id), ['latte', 'pasta', 'pancakes']);
+      expect(r.map((e) => e.id), ['latte', 'pancakes', 'pasta']);
+    });
+
+    test('sorted by rating (highest first, unrated last), then A-Z', () {
+      final rated = [
+        const Recipe(id: 'u', title: 'Apple pie'), // unrated
+        const Recipe(id: 'b', title: 'banana bread', rating: 4),
+        const Recipe(id: 'z', title: 'Ziti', rating: 5),
+        const Recipe(id: 'a', title: 'Avocado toast', rating: 4),
+        const Recipe(id: 'c', title: 'Curry', rating: 2),
+      ];
+      expect(filterRecipes(rated).map((r) => r.id), ['z', 'a', 'b', 'c', 'u']);
+    });
+
+    test('favoriting does not change the order', () {
+      final before = [
+        const Recipe(id: 'x', title: 'Soup', rating: 3),
+        const Recipe(id: 'y', title: 'Salad', rating: 5),
+      ];
+      final after = [
+        before[0].copyWith(favorite: true),
+        before[1].copyWith(favorite: false),
+      ];
+      expect(filterRecipes(before).map((r) => r.id), ['y', 'x']);
+      expect(filterRecipes(after).map((r) => r.id), ['y', 'x']);
     });
 
     test('filters combine', () {

@@ -7,7 +7,7 @@ Built with Flutter and Firebase for the App Development final project by Julia Z
 
 1. **Save recipes** — a template of title → ingredients → cooking instructions → pictures (up to 4 photos), plus optional category, difficulty, rating and servings. Only the title is required.
 2. **Categories** — breakfast, lunch, dinner, snack and drinks, with filter chips.
-3. **Favorites** — heart any recipe; favorites sort to the top and can be shown on their own.
+3. **Favorites** — heart any recipe and show only favorites with the Favorites filter. Recipes are listed by rating (highest first), then alphabetically.
 4. **Search** — find recipes by title (case-insensitive).
 5. **Recently viewed** — a tab listing the recipes you opened most recently.
 6. **Difficulty and ratings** — Easy / Medium / Hard and a 1–5 star rating.

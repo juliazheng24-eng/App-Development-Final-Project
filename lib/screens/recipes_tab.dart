@@ -12,7 +12,7 @@ import 'recipe_detail_screen.dart';
 import 'recipe_form_screen.dart';
 
 /// Main recipe list: search (Feature 4), categories (Feature 2) and
-/// a favorites-only filter (Feature 3). Favorites always sort to the top.
+/// a favorites-only filter (Feature 3). Sorted by rating, then A-Z.
 class RecipesTab extends StatefulWidget {
   const RecipesTab({super.key});
 

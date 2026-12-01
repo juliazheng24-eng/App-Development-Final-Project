@@ -3,7 +3,8 @@ import '../models/recipe.dart';
 /// Pure filtering/sorting helpers for the recipe list (Features 2-5).
 
 /// Filters by title search (Feature 4), category (Feature 2) and favorites
-/// (Feature 3). Favorites are always listed first, then newest first.
+/// (Feature 3), then sorts with [compareByRating]. Favoriting does not
+/// change a recipe's position.
 List<Recipe> filterRecipes(
   List<Recipe> recipes, {
   String query = '',
@@ -17,22 +18,20 @@ List<Recipe> filterRecipes(
     if (q.isNotEmpty && !r.title.toLowerCase().contains(q)) return false;
     return true;
   }).toList();
-  result.sort(compareFavoritesFirst);
+  result.sort(compareByRating);
   return result;
 }
 
-/// Favorites first, then most recently updated, then title.
-int compareFavoritesFirst(Recipe a, Recipe b) {
-  if (a.favorite != b.favorite) return a.favorite ? -1 : 1;
-  final at = a.updatedAt ?? a.createdAt;
-  final bt = b.updatedAt ?? b.createdAt;
-  if (at != null && bt != null && at != bt) return bt.compareTo(at);
-  if (at != null && bt == null) return -1;
-  if (at == null && bt != null) return 1;
-  return a.title.toLowerCase().compareTo(b.title.toLowerCase());
+/// Highest rating first (unrated last); equal ratings in A–Z title order.
+int compareByRating(Recipe a, Recipe b) {
+  final byRating = b.rating.compareTo(a.rating);
+  if (byRating != 0) return byRating;
+  final byTitle = a.title.toLowerCase().compareTo(b.title.toLowerCase());
+  if (byTitle != 0) return byTitle;
+  return a.id.compareTo(b.id); // stable order for identical titles
 }
 
-/// Recipes the user has opened, most recent first (Feature 5).
+/// Recipes the user has opened, most recently opened first (Feature 5).
 List<Recipe> recentlyViewed(List<Recipe> recipes, {int limit = 20}) {
   final viewed = recipes.where((r) => r.lastViewedAt != null).toList()
     ..sort((a, b) => b.lastViewedAt!.compareTo(a.lastViewedAt!));

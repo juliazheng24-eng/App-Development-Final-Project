@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -211,7 +212,29 @@ class _PhotoGallery extends StatefulWidget {
 }
 
 class _PhotoGalleryState extends State<_PhotoGallery> {
+  final _controller = PageController();
   int _page = 0;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _goTo(int page) => _controller.animateToPage(
+    page,
+    duration: const Duration(milliseconds: 280),
+    curve: Curves.easeOut,
+  );
+
+  Widget _arrow({required bool next, required int count}) {
+    final enabled = next ? _page < count - 1 : _page > 0;
+    return IconButton.filledTonal(
+      tooltip: next ? 'Next photo' : 'Previous photo',
+      onPressed: enabled ? () => _goTo(_page + (next ? 1 : -1)) : null,
+      icon: Icon(next ? Icons.chevron_right : Icons.chevron_left),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -225,14 +248,44 @@ class _PhotoGalleryState extends State<_PhotoGallery> {
             ? RecipePhoto(photo: null, category: widget.recipe.category)
             : Stack(
                 children: [
-                  PageView.builder(
-                    itemCount: photos.length,
-                    onPageChanged: (i) => setState(() => _page = i),
-                    itemBuilder: (_, i) => RecipePhoto(
-                      photo: photos[i],
-                      category: widget.recipe.category,
+                  // Allow mouse/trackpad drags too (Flutter web only
+                  // enables touch dragging for page views by default).
+                  ScrollConfiguration(
+                    behavior: ScrollConfiguration.of(
+                      context,
+                    ).copyWith(dragDevices: PointerDeviceKind.values.toSet()),
+                    child: PageView.builder(
+                      controller: _controller,
+                      itemCount: photos.length,
+                      onPageChanged: (i) => setState(() => _page = i),
+                      itemBuilder: (_, i) => Semantics(
+                        image: true,
+                        label: 'Photo ${i + 1} of ${photos.length}',
+                        child: RecipePhoto(
+                          photo: photos[i],
+                          category: widget.recipe.category,
+                        ),
+                      ),
                     ),
                   ),
+                  if (photos.length > 1) ...[
+                    Positioned(
+                      left: 6,
+                      top: 0,
+                      bottom: 0,
+                      child: Center(
+                        child: _arrow(next: false, count: photos.length),
+                      ),
+                    ),
+                    Positioned(
+                      right: 6,
+                      top: 0,
+                      bottom: 0,
+                      child: Center(
+                        child: _arrow(next: true, count: photos.length),
+                      ),
+                    ),
+                  ],
                   if (photos.length > 1)
                     Positioned(
                       bottom: 10,
