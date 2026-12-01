@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cookly – Save, organize and cook your favorite recipes</title>
+  <meta name="description" content="Cookly is a calm, free recipe app. Save recipes with ingredients, steps and photos, sort them into meals, rate and favorite them, search by title, and sync in real time on every device.">
+  <link rel="canonical" href="https://cookly-app-9564.web.app/">
+  <meta name="theme-color" content="#F6F1E7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1B2019" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
+
+  <!-- Open Graph / social sharing -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Cookly">
+  <meta property="og:title" content="Cookly – Your recipes, all in one calm place">
+  <meta property="og:description" content="Save, organize, rate and search your favorite recipes. Free, private and synced in real time.">
+  <meta property="og:url" content="https://cookly-app-9564.web.app/">
+  <meta property="og:image" content="https://cookly-app-9564.web.app/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The Cookly logo: a fork, spoon and knife on a matcha-green tile.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Cookly – Your recipes, all in one calm place">
+  <meta name="twitter:description" content="Save, organize, rate and search your favorite recipes. Free, private and synced in real time.">
+  <meta name="twitter:image" content="https://cookly-app-9564.web.app/og-image.png">
+
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="apple-touch-icon" href="/logo-192.png">
+  <link rel="stylesheet" href="/styles.css">
+
+  <!-- Structured data for search engines -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Cookly",
+    "url": "https://cookly-app-9564.web.app/",
+    "applicationCategory": "LifestyleApplication",
+    "operatingSystem": "Web, iOS, Android",
+    "description": "Save, organize, rate and search your favorite recipes, synced in real time.",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "image": "https://cookly-app-9564.web.app/og-image.png"
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Is Cookly free?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Yes. Create an account with your email and start saving recipes for free." }
+      },
+      {
+        "@type": "Question",
+        "name": "Who can see my recipes?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Only you. Every recipe is stored in your private account and protected by security rules that block everyone else." }
+      },
+      {
+        "@type": "Question",
+        "name": "Do my recipes sync between devices?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Yes. Changes appear instantly on every device where you are signed in." }
+      },
+      {
+        "@type": "Question",
+        "name": "What do I need to save a recipe?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Just a title. Ingredients, steps, photos, category, difficulty and rating are all optional." }
+      }
+    ]
+  }
+  </script>
+  <script src="/main.js" type="module" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <nav class="nav container" aria-label="Main">
+      <a class="brand" href="/" aria-label="Cookly home">
+        <img src="/logo-192.png" alt="" width="36" height="36">
+        <span>Cookly</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="#features">Features</a></li>
+        <li><a href="#how">How it works</a></li>
+        <li><a href="#faq">FAQ</a></li>
+      </ul>
+      <div class="nav-actions">
+        <button class="theme-toggle" type="button" aria-label="Switch to dark mode" data-theme-toggle>
+          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
+        </button>
+        <a class="button button-small" href="/app/">Open app</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero container" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow">Your personal recipe book</p>
+        <h1 id="hero-title">Your recipes, all in one calm place.</h1>
+        <p class="lead">Cookly keeps every recipe you love — ingredients, steps and photos — organized, rated and searchable, and synced in real time across your devices.</p>
+        <div class="hero-actions">
+          <a class="button" href="/app/">Start cooking — it’s free</a>
+          <a class="button button-ghost" href="#features">See features</a>
+        </div>
+        <p class="fineprint">Sign up with email. No ads. Your recipes stay private.</p>
+      </div>
+
+      <div class="hero-visual" aria-hidden="true">
+        <div class="phone">
+          <div class="phone-title">Julia’s Recipes</div>
+          <div class="phone-search">Search recipes by title</div>
+          <div class="phone-chips"><span class="on">All</span><span>Breakfast</span><span>Dinner</span><span>Drinks</span></div>
+          <div class="phone-card"><span class="thumb t1"></span><span class="lines"><b>Matcha Pancakes</b><i>Breakfast · Easy</i><em>★★★★★</em></span><span class="heart">♥</span></div>
+          <div class="phone-card"><span class="thumb t2"></span><span class="lines"><b>Iced Matcha Latte</b><i>Drinks · Easy</i><em>★★★★☆</em></span><span class="heart">♥</span></div>
+          <div class="phone-card"><span class="thumb t3"></span><span class="lines"><b>Pesto Pasta</b><i>Dinner · Medium</i><em>★★★★☆</em></span><span class="heart off">♡</span></div>
+          <div class="phone-fab">+ New recipe</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="section container" aria-labelledby="features-title">
+      <h2 id="features-title">Everything your recipes need</h2>
+      <p class="section-lead">Seven simple tools that make cooking at home easier.</p>
+      <ul class="feature-grid">
+        <li class="feature">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l3 3v15H6z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg>
+          <h3>Save recipes</h3>
+          <p>A simple template: title, ingredients, cooking steps and up to four photos. Only the title is required.</p>
+        </li>
+        <li class="feature">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+          <h3>Organize by meal</h3>
+          <p>Sort recipes into breakfast, lunch, dinner, snacks and drinks, and filter with one tap.</p>
+        </li>
+        <li class="feature">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg>
+          <h3>Favorites</h3>
+          <p>Heart the recipes you love and show only your favorites whenever you like.</p>
+        </li>
+        <li class="feature">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
+          <h3>Search</h3>
+          <p>Find any recipe instantly by its title.</p>
+        </li>
+        <li class="feature">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v4h4M12 7v5l3 2"/></svg>
+          <h3>Recently viewed</h3>
+          <p>Jump back to the recipes you opened last, newest first.</p>
+        </li>
+        <li class="feature">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z"/></svg>
+          <h3>Ratings &amp; difficulty</h3>
+          <p>Rate recipes out of five stars and mark them easy, medium or hard. Your best recipes rise to the top.</p>
+        </li>
+        <li class="feature">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18Z"/><circle cx="12" cy="12" r="9"/></svg>
+          <h3>Light &amp; dark mode</h3>
+          <p>A soft matcha-and-beige look in light or dark, saved to your account.</p>
+        </li>
+      </ul>
+    </section>
+
+    <section id="how" class="section container" aria-labelledby="how-title">
+      <h2 id="how-title">How it works</h2>
+      <ol class="steps">
+        <li><span class="step-num" aria-hidden="true">1</span><div><h3>Create your account</h3><p>Sign up with your email and a password.</p></div></li>
+        <li><span class="step-num" aria-hidden="true">2</span><div><h3>Add a recipe</h3><p>Give it a title, then add ingredients, steps and photos if you like.</p></div></li>
+        <li><span class="step-num" aria-hidden="true">3</span><div><h3>Cook from any device</h3><p>Everything syncs instantly — tick off ingredients as you cook.</p></div></li>
+      </ol>
+    </section>
+
+    <section class="section container privacy" aria-labelledby="privacy-title">
+      <div>
+        <h2 id="privacy-title">Private by design</h2>
+        <p>Your recipes live in your own account. Security rules let only you read or change them — nobody else, not even other Cookly users.</p>
+      </div>
+      <a class="button" href="/app/">Open Cookly</a>
+    </section>
+
+    <section id="faq" class="section container" aria-labelledby="faq-title">
+      <h2 id="faq-title">Questions</h2>
+      <div class="faq">
+        <details><summary>Is Cookly free?</summary><p>Yes. Create an account with your email and start saving recipes for free.</p></details>
+        <details><summary>Who can see my recipes?</summary><p>Only you. Every recipe is stored in your private account and protected by security rules that block everyone else.</p></details>
+        <details><summary>Do my recipes sync between devices?</summary><p>Yes. Changes appear instantly on every device where you are signed in.</p></details>
+        <details><summary>What do I need to save a recipe?</summary><p>Just a title. Ingredients, steps, photos, category, difficulty and rating are all optional.</p></details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <a class="brand" href="/"><img src="/logo-192.png" alt="" width="28" height="28"><span>Cookly</span></a>
+      <p>Made by Julia Zheng for App Development · © <span data-year>2026</span></p>
+    </div>
+  </footer>
+</body>
+</html>

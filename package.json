@@ -1,0 +1,17 @@
+{
+  "name": "cookly-monorepo",
+  "private": true,
+  "description": "Cookly monorepo: Flutter web app, SEO landing page and Firestore security rules.",
+  "workspaces": [
+    "apps/landing",
+    "packages/firestore-rules"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "lint": "npm run lint --workspaces --if-present",
+    "test:rules": "npm run test --workspace packages/firestore-rules",
+    "build:site": "bash scripts/build-site.sh"
+  }
+}

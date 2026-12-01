@@ -54,3 +54,9 @@ firebase-debug.log*
 firestore-debug.log*
 ui-debug.log*
 node_modules/
+
+# ---- Monorepo build output ----
+dist/
+coverage/
+firebase-export-*/
+*-debug.log

@@ -1,0 +1,14 @@
+{
+  "name": "@cookly/firestore-rules",
+  "private": true,
+  "description": "Cookly Firestore security rules and their emulator tests.",
+  "type": "module",
+  "scripts": {
+    "test": "firebase emulators:exec --only firestore --project demo-cookly --config ../../firebase.json \"node --test tests/*.test.mjs\""
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^5.0.0",
+    "firebase": "^12.6.0",
+    "firebase-tools": "^15.0.0"
+  }
+}

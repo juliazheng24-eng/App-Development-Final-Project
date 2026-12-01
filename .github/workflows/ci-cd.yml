@@ -1,0 +1,135 @@
+# Cookly CI/CD
+#
+#   verify  – every push and pull request: format + lint + tests for each
+#             part of the monorepo (Flutter app, landing page, security rules)
+#   build   – builds the full website (landing page + Flutter web app)
+#   publish – on pushes to main only, after everything above passes:
+#             deploys the website to Firebase Hosting and the Firestore
+#             security rules to production.
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-cd-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: '3.47.2'
+  NODE_VERSION: '22'
+  FIREBASE_PROJECT: cookly-app-9564
+
+jobs:
+  flutter:
+    name: Verify Flutter app
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/cookly
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - name: Install dependencies
+        run: flutter pub get
+      - name: Check formatting
+        run: dart format --output=none --set-exit-if-changed lib test
+      - name: Lint (flutter analyze)
+        run: flutter analyze --fatal-infos
+      - name: Unit and widget tests
+        run: flutter test --coverage
+      - name: Upload coverage
+        uses: actions/upload-artifact@v4
+        with:
+          name: flutter-coverage
+          path: apps/cookly/coverage/lcov.info
+          if-no-files-found: ignore
+
+  landing:
+    name: Verify landing page
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: Lint HTML and JavaScript
+        run: npm run lint --workspace apps/landing
+
+  rules:
+    name: Verify security rules
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: npm ci
+      - name: Firestore rules tests (emulator)
+        run: npm run test:rules
+
+  build:
+    name: Build website
+    needs: [flutter, landing, rules]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - name: Build landing page + Flutter web app into dist/
+        run: bash scripts/build-site.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: website
+          path: dist
+          retention-days: 7
+
+  publish:
+    name: Publish to Firebase
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://cookly-app-9564.web.app
+    permissions:
+      contents: read
+      id-token: write # keyless sign-in to Google Cloud (Workload Identity Federation)
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: website
+          path: dist
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: Authenticate to Google Cloud (no stored keys)
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SERVICE_ACCOUNT }}
+      - name: Deploy website and security rules
+        run: npx firebase deploy --only hosting,firestore:rules --project "$FIREBASE_PROJECT" --non-interactive

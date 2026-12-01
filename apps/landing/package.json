@@ -1,0 +1,17 @@
+{
+  "name": "@cookly/landing",
+  "private": true,
+  "description": "Cookly marketing / SEO landing page (plain HTML, CSS and JS).",
+  "type": "module",
+  "scripts": {
+    "lint": "npm run lint:js && npm run lint:html",
+    "lint:js": "eslint .",
+    "lint:html": "html-validate public/*.html"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.1",
+    "eslint": "^9.39.1",
+    "globals": "^16.5.0",
+    "html-validate": "^10.3.1"
+  }
+}

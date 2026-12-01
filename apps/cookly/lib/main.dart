@@ -45,7 +45,42 @@ class CooklyApp extends StatelessWidget {
           theme: AppTheme.light,
           darkTheme: AppTheme.dark,
           themeMode: theme.mode,
+          builder: (context, child) => ResponsiveFrame(child: child!),
           home: const AuthGate(),
+        ),
+      ),
+    );
+  }
+}
+
+/// Responsive layout: phones and tablets use the full width; on wide
+/// screens (desktop browsers) every page sits in a centered column so
+/// titles, buttons and content line up instead of stretching edge to edge.
+class ResponsiveFrame extends StatelessWidget {
+  const ResponsiveFrame({super.key, required this.child});
+
+  static const maxWidth = 860.0;
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
+    if (width <= maxWidth) return child;
+    final theme = Theme.of(context);
+    return ColoredBox(
+      color: theme.colorScheme.surfaceContainer,
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: maxWidth),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              border: Border.symmetric(
+                vertical: BorderSide(color: theme.colorScheme.outlineVariant),
+              ),
+            ),
+            child: child,
+          ),
         ),
       ),
     );

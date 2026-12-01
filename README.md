@@ -1,50 +1,70 @@
 # Cookly 🌿
 
 A calm, matcha-themed cooking app for saving and organizing your favorite recipes.
-Built with Flutter and Firebase for the App Development final project by Julia Zheng.
+App Development final project by Julia Zheng.
+
+- **Website:** https://cookly-app-9564.web.app
+- **App:** https://cookly-app-9564.web.app/app/
+
+[![CI/CD](https://github.com/juliazheng24-eng/App-Development-Final-Project/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/juliazheng24-eng/App-Development-Final-Project/actions/workflows/ci-cd.yml)
+
+## Monorepo
+
+| Path | What |
+|---|---|
+| [`apps/cookly`](apps/cookly) | Flutter app (web, iOS, Android) — Firebase Auth + Cloud Firestore |
+| [`apps/landing`](apps/landing) | SEO landing page — HTML, CSS, JS |
+| [`packages/firestore-rules`](packages/firestore-rules) | Firestore security rules + emulator tests |
+| [`scripts/build-site.sh`](scripts/build-site.sh) | Builds `dist/`: landing page at `/`, app at `/app/` |
+| [`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml) | GitHub Actions: verify → build → publish |
+| [`AGENTS.md`](AGENTS.md), [`.claude/skills`](.claude/skills) | Agent harness: rules, map, commands, skills |
+| [`docs`](docs) | Manual test plan, security notes |
+
+## Requirements checklist
+
+| Requirement | Where |
+|---|---|
+| **Front end** – client web app | `apps/cookly` (Flutter web), served at `/app/` |
+| **Back end** – server, database | Firebase Authentication + Cloud Firestore (`cookly-app-9564`) |
+| **Auth** – email / password | Sign up, sign in, password reset (`lib/services/auth_service.dart`) |
+| **Data sync** – real time | Firestore snapshot streams (`lib/services/recipe_repository.dart`) |
+| **Brand** – name, logo | Cookly; fork/spoon/knife logo (`apps/cookly/scripts/generate_icons.py`) |
+| **Responsive** – screen size | Full width on phones/tablets, centered column on desktop; responsive landing page |
+| **Tests** – manual, automated, unit | `docs/MANUAL_TESTS.md`; 40 Flutter unit/widget tests; 14 security-rule tests |
+| **Accessibility** – keyboard | Keyboard "Next" flow, labelled fields, 48 px targets, skip link + focus rings on the landing page |
+| **CI/CD** – verify/lint, publish, GitHub Actions | `.github/workflows/ci-cd.yml` (format, analyze, ESLint, html-validate, tests → build → deploy) |
+| **Functionality** – 6+ features | 7 features (below) |
+| **Landing page** – SEO, HTML/JS | `apps/landing` (meta, Open Graph, JSON-LD, sitemap, robots) |
+| **Monorepo** – GitHub | This repository |
+| **Harness** – AGENTS.md, skills | `AGENTS.md` (root + per package), `CLAUDE.md`, `.claude/skills/{verify,publish,firestore-rules}` |
+| **Security** – data access | Owner-only Firestore rules + tests, keyless deploys (`docs/SECURITY.md`) |
+| **Themes** – light / dark | App: Light / Dark / System, synced to the account; landing page toggle |
 
 ## Features
+1. **Save recipes** — title → ingredients → cooking instructions → up to 4 photos, plus optional category, difficulty, rating and servings. Only the title is required.
+2. **Categories** — breakfast, lunch, dinner, snack, drinks.
+3. **Favorites** — heart recipes and filter to favorites only.
+4. **Search** — by title, case-insensitive.
+5. **Recently viewed** — most recently opened first.
+6. **Difficulty and ratings** — Easy / Medium / Hard and 1–5 stars; lists sort by rating, then A–Z.
+7. **Light and dark mode** — saved to your account.
 
-1. **Save recipes** — a template of title → ingredients → cooking instructions → pictures (up to 4 photos), plus optional category, difficulty, rating and servings. Only the title is required.
-2. **Categories** — breakfast, lunch, dinner, snack and drinks, with filter chips.
-3. **Favorites** — heart any recipe and show only favorites with the Favorites filter. Recipes are listed by rating (highest first), then alphabetically.
-4. **Search** — find recipes by title (case-insensitive).
-5. **Recently viewed** — a tab listing the recipes you opened most recently.
-6. **Difficulty and ratings** — Easy / Medium / Hard and a 1–5 star rating.
-7. **Light and dark mode** — Light, Dark or System, saved to your account.
-
-Also: email/password sign up, sign in and password reset; each user only sees their own recipes; all data syncs in real time across devices.
-
-## Tech
-
-- Flutter (Material 3) with `provider`
-- Firebase Authentication (email/password) and Cloud Firestore (`cookly-app-9564`)
-- Photos are compressed (~900px JPEG) and stored in the recipe document, so the app runs on Firebase's free plan.
-
-## Project layout
-
-```
-lib/
-  main.dart                 App entry, providers, theme
-  firebase_options.dart     Firebase project config (public identifiers, not secrets)
-  models/recipe.dart        Recipe, categories, difficulty, nutrition
-  services/                 Auth, recipe repository (Firestore), theme controller
-  screens/                  Sign in/up, recipes, recent, profile, detail, add/edit form
-  widgets/                  Logo, recipe card, rating stars, photos, pills
-  utils/                    Search/filter helpers, validators, auth error messages
-test/                       Unit and widget tests (fake Firestore + mock auth)
-firestore.rules             Security rules: users can only access their own data
-scripts/generate_icons.py   Generates the logo and all app icon sizes
-```
-
-## Running it
+## Develop
 
 ```bash
-flutter pub get
-flutter run -d chrome   # or: flutter build web
-flutter test
+. tools/env.sh        # local only: keeps caches in tools/ (see AGENTS.md)
+npm install           # landing page + rules test tooling
+cd apps/cookly && flutter pub get && flutter run -d chrome
 ```
 
-Deploy Firestore rules with `firebase deploy --only firestore`.
+Checks (same as CI):
 
-On the original dev machine, run `. tools/env.sh` first; it keeps the package cache inside the project folder (the `tools/` folder is local-only and not committed).
+```bash
+cd apps/cookly && dart format --output=none --set-exit-if-changed lib test && flutter analyze --fatal-infos && flutter test && cd ../..
+npm run lint          # landing page
+npm run test:rules    # security rules (needs Java)
+npm run build:site    # dist/
+```
+
+## Deploy
+Push to `main`. GitHub Actions verifies, builds and publishes to Firebase Hosting with keyless Workload Identity Federation (no stored keys). See `.claude/skills/publish/SKILL.md`.
