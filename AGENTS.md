@@ -28,15 +28,26 @@ Welcome! This file provides instructions, conventions, and strict operational gu
 ## 1. Project Overview
 - **Project Name:** App Development Final Project - Julia Zheng
 - **Author:** Julia Zheng
-- **Description:** [Brief description of what this application does]
+- **App:** Cookly — a cooking app where each user saves, organizes, favorites, rates and searches their own recipes, with real-time sync, light/dark mode and a matcha/beige theme.
+- **Firebase project:** `cookly-app-9564` (Spark/free plan). Recipe photos are compressed and stored inside Firestore documents (no Firebase Storage).
 
 ---
 
 ## 2. Tech Stack & Architecture
 - **Language / Framework:** Flutter / Dart (shared SDK at `Tools/flutter`, stable 3.47.2)
-- **State Management:** [e.g., Provider, Riverpod, Bloc, Redux, Zustand]
-- **Database / Backend:** Firebase (Firebase CLI at `Tools/node`; FlutterFire CLI for app configuration)
-- **Styling / UI:** [e.g., Material, Cupertino, Tailwind CSS]
+- **State Management:** Provider (`provider` package) + Firestore streams
+- **Database / Backend:** Firebase Auth (email/password) + Cloud Firestore. Firebase CLI at `Tools/node`. Config lives in `lib/firebase_options.dart` (written from `firebase apps:sdkconfig`, no FlutterFire CLI).
+- **Styling / UI:** Material 3, custom theme in `lib/theme/app_theme.dart`
+
+---
+
+## 2b. Running Commands
+- Always load the project environment first so packages download into `tools/pub-cache` (not `~/.pub-cache`):
+  `. tools/env.sh`
+- Then: `flutter pub get`, `flutter analyze`, `flutter test`, `flutter build web`.
+- Deploy database rules: `firebase deploy --only firestore`.
+- Regenerate icons: `"../Tools/venv/bin/python" scripts/generate_icons.py`.
+- Git pushes authenticate through the project-local GitHub CLI in `tools/gh` (configured in this repo's `.git/config`).
 
 ---
 

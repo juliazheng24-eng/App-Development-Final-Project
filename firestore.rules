@@ -1,0 +1,39 @@
+rules_version = '2';
+
+// Cookly security rules: every user can only read and write their own data.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function validRecipe(data) {
+      return data.keys().hasAll(['title', 'category', 'difficulty', 'rating', 'favorite'])
+        && data.title is string && data.title.size() > 0 && data.title.size() <= 120
+        && data.category in ['breakfast', 'lunch', 'dinner', 'snack', 'drinks']
+        && data.difficulty in ['easy', 'medium', 'hard']
+        && data.rating is int && data.rating >= 0 && data.rating <= 5
+        && data.favorite is bool
+        && (!('ingredients' in data) || (data.ingredients is list && data.ingredients.size() <= 100))
+        && (!('instructions' in data) || (data.instructions is list && data.instructions.size() <= 100))
+        && (!('photos' in data) || (data.photos is list && data.photos.size() <= 4));
+    }
+
+    // User profile & preferences (e.g. light/dark mode).
+    match /users/{uid} {
+      allow read, write: if isOwner(uid);
+
+      // A user's private recipe collection.
+      match /recipes/{recipeId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && validRecipe(request.resource.data);
+      }
+    }
+
+    // Deny everything else by default.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
