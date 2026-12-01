@@ -3,7 +3,7 @@
 Read the root `AGENTS.md` first (workspace rules, monorepo map, CI).
 
 ## Layout
-- `lib/main.dart` – app entry, providers, `ResponsiveFrame` (centered column on wide screens)
+- `lib/main.dart` – app entry and providers; `lib/utils/layout.dart` – breakpoints + `ResponsiveGrid` (layouts fill every screen size)
 - `lib/models/` – `Recipe` (only `title` required), `RecipeCategory`, `Difficulty`
 - `lib/services/` – `AuthService`, `RecipeRepository` (Firestore streams = real-time sync), `ThemeController`
 - `lib/screens/` – sign in/up, recipes (rating then A–Z), recent (last viewed first), profile, detail, form

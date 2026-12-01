@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../models/recipe.dart';
 import '../services/recipe_repository.dart';
+import '../utils/layout.dart';
 import '../widgets/recipe_photo.dart';
 import '../widgets/recipe_widgets.dart';
 import 'recipe_form_screen.dart';
@@ -130,74 +131,103 @@ class _RecipeDetailView extends StatelessWidget {
           const SizedBox(width: 4),
         ],
       ),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 760),
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 40),
-            children: [
-              _PhotoGallery(recipe: recipe),
-              const SizedBox(height: 18),
-              Text(
-                recipe.title,
-                style: theme.textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: -0.3,
-                ),
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final summary = <Widget>[
+            _PhotoGallery(recipe: recipe),
+            const SizedBox(height: 18),
+            Text(
+              recipe.title,
+              style: theme.textTheme.headlineSmall?.copyWith(
+                fontWeight: FontWeight.w700,
+                letterSpacing: -0.3,
               ),
-              const SizedBox(height: 10),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  if (recipe.category != null)
-                    CategoryPill(category: recipe.category!),
-                  if (recipe.difficulty != null)
-                    DifficultyPill(difficulty: recipe.difficulty!),
-                  if (recipe.servings != null)
-                    Text(
-                      'Serves ${recipe.servings}',
-                      style: theme.textTheme.bodySmall,
-                    ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  StarRating(
-                    rating: recipe.rating,
-                    size: 26,
-                    onChanged: (v) => repo.setRating(uid, recipe.id, v),
-                  ),
-                  const SizedBox(width: 8),
+            ),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                if (recipe.category != null)
+                  CategoryPill(category: recipe.category!),
+                if (recipe.difficulty != null)
+                  DifficultyPill(difficulty: recipe.difficulty!),
+                if (recipe.servings != null)
                   Text(
-                    recipe.rating == 0 ? 'Tap to rate' : '${recipe.rating}/5',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
+                    'Serves ${recipe.servings}',
+                    style: theme.textTheme.bodySmall,
+                  ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                StarRating(
+                  rating: recipe.rating,
+                  size: 26,
+                  onChanged: (v) => repo.setRating(uid, recipe.id, v),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  recipe.rating == 0 ? 'Tap to rate' : '${recipe.rating}/5',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ];
+          final cooking = <Widget>[
+            _Heading('Ingredients', count: recipe.ingredients.length),
+            if (recipe.ingredients.isEmpty)
+              const _Muted('No ingredients added.')
+            else
+              _IngredientChecklist(
+                key: ValueKey('ingredients-${recipe.id}'),
+                ingredients: recipe.ingredients,
+              ),
+            const SizedBox(height: 20),
+            _Heading('Instructions', count: recipe.instructions.length),
+            if (recipe.instructions.isEmpty)
+              const _Muted('No steps added.')
+            else
+              for (var i = 0; i < recipe.instructions.length; i++)
+                _Step(number: i + 1, text: recipe.instructions[i]),
+          ];
+
+          // Wide screens: photo + summary on the left, ingredients and
+          // steps on the right, using the full width.
+          if (constraints.maxWidth >= Breakpoints.expanded) {
+            return SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(24, 8, 24, 40),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    flex: 5,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: summary,
+                    ),
+                  ),
+                  const SizedBox(width: 32),
+                  Expanded(
+                    flex: 6,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: cooking,
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 24),
-              _Heading('Ingredients', count: recipe.ingredients.length),
-              if (recipe.ingredients.isEmpty)
-                const _Muted('No ingredients added.')
-              else
-                _IngredientChecklist(
-                  key: ValueKey('ingredients-${recipe.id}'),
-                  ingredients: recipe.ingredients,
-                ),
-              const SizedBox(height: 20),
-              _Heading('Instructions', count: recipe.instructions.length),
-              if (recipe.instructions.isEmpty)
-                const _Muted('No steps added.')
-              else
-                for (var i = 0; i < recipe.instructions.length; i++)
-                  _Step(number: i + 1, text: recipe.instructions[i]),
-            ],
-          ),
-        ),
+            );
+          }
+          return ListView(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 40),
+            children: [...summary, const SizedBox(height: 24), ...cooking],
+          );
+        },
       ),
     );
   }

@@ -54,7 +54,7 @@ Mark each step ✅ / ❌ and note the date and browser.
 | # | Steps | Expected |
 |---|---|---|
 | 5.1 | Profile → Light / Dark / System | Whole app switches; readable contrast in both |
-| 5.2 | Phone (390 px), tablet (820 px), desktop (1440 px) | Full width on phone/tablet; centered column on desktop; nothing cut off |
+| 5.2 | Phone (390 px), tablet (820 px), desktop (1440 px) | Phone: bottom bar, 1 column. Tablet+: side rail. Desktop/TV: multi-column grid and two-column pages filling the screen; nothing cut off |
 | 5.3 | Screen reader (VoiceOver: <kbd>⌘ F5</kbd>) on the recipe form | Fields read as "Recipe title", "Ingredient 1", stars as "Rate 3 stars" |
 | 5.4 | Browser zoom 200 % | Still usable, no overlapping text |
 

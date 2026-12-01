@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 
 import '../models/recipe.dart';
 import '../services/recipe_repository.dart';
+import '../utils/layout.dart';
 import '../utils/validators.dart';
 import '../widgets/category_icon.dart';
 import '../widgets/recipe_photo.dart';
@@ -352,219 +353,251 @@ class _RecipeFormScreenState extends State<RecipeFormScreen> {
               autovalidateMode: _triedToSave
                   ? AutovalidateMode.onUserInteraction
                   : AutovalidateMode.disabled,
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 720),
-                  child: ListView(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final writing = <Widget>[
+                    // 1. Title (the only required field)
+                    _Section(
+                      key: _titleKey,
+                      step: 1,
+                      title: 'Title',
+                      trailing: Text(
+                        'Required',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.primary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      child: TextFormField(
+                        key: const Key('recipeTitleField'),
+                        controller: _title,
+                        focusNode: _titleFocus,
+                        maxLength: 120,
+                        textCapitalization: TextCapitalization.sentences,
+                        textInputAction: TextInputAction.next,
+                        scrollPadding: _scrollPadding,
+                        onFieldSubmitted: (_) =>
+                            _ingredients.first.focus.requestFocus(),
+                        onChanged: (_) => setState(() {}),
+                        decoration: const InputDecoration(
+                          labelText: 'Recipe title',
+                          hintText: 'e.g. Matcha banana pancakes',
+                          counterText: '',
+                        ),
+                        validator: Validators.recipeTitle,
+                      ),
+                    ),
+                    // 2. Ingredients
+                    _Section(
+                      step: 2,
+                      title: 'Ingredients',
+                      trailing: optional,
+                      child: _EditableList(
+                        lines: _ingredients,
+                        itemLabel: 'Ingredient',
+                        hint: 'e.g. 2 cups flour',
+                        addLabel: 'Add ingredient',
+                        fieldKeyPrefix: 'ingredient',
+                        scrollPadding: _scrollPadding,
+                        onAdd: () => _addLine(_ingredients),
+                        onRemove: (i) => _removeLine(_ingredients, i),
+                        onSubmitted: _onIngredientSubmitted,
+                        onChanged: () => setState(() {}),
+                      ),
+                    ),
+                    // 3. Instructions
+                    _Section(
+                      step: 3,
+                      title: 'Cooking instructions',
+                      trailing: optional,
+                      child: _EditableList(
+                        lines: _steps,
+                        itemLabel: 'Step',
+                        hint: 'Describe this step',
+                        addLabel: 'Add step',
+                        numbered: true,
+                        multiline: true,
+                        fieldKeyPrefix: 'step',
+                        scrollPadding: _scrollPadding,
+                        onAdd: () => _addLine(_steps),
+                        onRemove: (i) => _removeLine(_steps, i),
+                        onChanged: () => setState(() {}),
+                      ),
+                    ),
+                  ];
+                  final extras = <Widget>[
+                    // 4. Pictures
+                    _Section(
+                      step: 4,
+                      title: 'Pictures',
+                      trailing: Text(
+                        'Optional · ${_photos.length}/${Recipe.maxPhotos}',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                      child: Wrap(
+                        spacing: 10,
+                        runSpacing: 10,
+                        children: [
+                          for (var i = 0; i < _photos.length; i++)
+                            _PhotoThumb(
+                              photo: _photos[i],
+                              category: _category,
+                              index: i,
+                              onRemove: () =>
+                                  setState(() => _photos.removeAt(i)),
+                            ),
+                          if (_photos.length < Recipe.maxPhotos)
+                            _AddPhotoTile(
+                              busy: _pickingPhotos,
+                              count: _photos.length,
+                              onTap: _pickingPhotos ? null : _addPhotos,
+                            ),
+                        ],
+                      ),
+                    ),
+                    // 5. Details
+                    _Section(
+                      step: 5,
+                      title: 'Details',
+                      trailing: optional,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const _FieldLabel('Category'),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: [
+                              for (final c in RecipeCategory.values)
+                                ChoiceChip(
+                                  avatar: Icon(c.icon, size: 18),
+                                  label: Text(c.label),
+                                  selected: _category == c,
+                                  tooltip: _category == c
+                                      ? 'Tap again to clear'
+                                      : null,
+                                  // Tap the selected chip again to clear it.
+                                  onSelected: (sel) => setState(
+                                    () => _category = sel ? c : null,
+                                  ),
+                                ),
+                            ],
+                          ),
+                          const SizedBox(height: 18),
+                          const _FieldLabel('Difficulty'),
+                          SizedBox(
+                            width: double.infinity,
+                            child: SegmentedButton<Difficulty>(
+                              showSelectedIcon: false,
+                              emptySelectionAllowed: true,
+                              segments: [
+                                for (final d in Difficulty.values)
+                                  ButtonSegment(value: d, label: Text(d.label)),
+                              ],
+                              selected: {?_difficulty},
+                              onSelectionChanged: (s) => setState(
+                                () => _difficulty = s.isEmpty ? null : s.first,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 18),
+                          Row(
+                            children: [
+                              const _FieldLabel('Rating'),
+                              const Spacer(),
+                              if (_rating > 0)
+                                TextButton(
+                                  onPressed: () => setState(() => _rating = 0),
+                                  child: const Text('Clear rating'),
+                                ),
+                            ],
+                          ),
+                          StarRating(
+                            rating: _rating,
+                            size: 30,
+                            onChanged: (v) => setState(() => _rating = v),
+                          ),
+                          const SizedBox(height: 14),
+                          SizedBox(
+                            width: 180,
+                            child: TextFormField(
+                              controller: _servings,
+                              keyboardType: TextInputType.number,
+                              textInputAction: TextInputAction.done,
+                              scrollPadding: _scrollPadding,
+                              onChanged: (_) => setState(() {}),
+                              onFieldSubmitted: (_) => _dismissKeyboard(),
+                              decoration: const InputDecoration(
+                                labelText: 'Servings',
+                              ),
+                              validator: Validators.optionalNumber,
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          SwitchListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: const Text('Favorite'),
+                            subtitle: const Text(
+                              'Show it with the Favorites filter',
+                            ),
+                            value: _favorite,
+                            onChanged: (v) => setState(() => _favorite = v),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ];
+                  final saveButton = FilledButton.icon(
+                    key: const Key('saveRecipeBottomButton'),
+                    onPressed: _saving ? null : _save,
+                    icon: const Icon(Icons.check),
+                    label: Text(_isEdit ? 'Save changes' : 'Save recipe'),
+                  );
+
+                  // Wide screens: write on the left, pictures and details on
+                  // the right, so the form uses the full width.
+                  if (constraints.maxWidth >= Breakpoints.expanded) {
+                    return SingleChildScrollView(
+                      keyboardDismissBehavior:
+                          ScrollViewKeyboardDismissBehavior.onDrag,
+                      padding: const EdgeInsets.fromLTRB(24, 8, 24, 40),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                flex: 6,
+                                child: Column(children: writing),
+                              ),
+                              const SizedBox(width: 20),
+                              Expanded(
+                                flex: 5,
+                                child: Column(children: extras),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          SizedBox(width: 280, child: saveButton),
+                        ],
+                      ),
+                    );
+                  }
+                  return ListView(
                     keyboardDismissBehavior:
                         ScrollViewKeyboardDismissBehavior.onDrag,
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
                     children: [
-                      // 1. Title (the only required field)
-                      _Section(
-                        key: _titleKey,
-                        step: 1,
-                        title: 'Title',
-                        trailing: Text(
-                          'Required',
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: theme.colorScheme.primary,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        child: TextFormField(
-                          key: const Key('recipeTitleField'),
-                          controller: _title,
-                          focusNode: _titleFocus,
-                          maxLength: 120,
-                          textCapitalization: TextCapitalization.sentences,
-                          textInputAction: TextInputAction.next,
-                          scrollPadding: _scrollPadding,
-                          onFieldSubmitted: (_) =>
-                              _ingredients.first.focus.requestFocus(),
-                          onChanged: (_) => setState(() {}),
-                          decoration: const InputDecoration(
-                            labelText: 'Recipe title',
-                            hintText: 'e.g. Matcha banana pancakes',
-                            counterText: '',
-                          ),
-                          validator: Validators.recipeTitle,
-                        ),
-                      ),
-                      // 2. Ingredients
-                      _Section(
-                        step: 2,
-                        title: 'Ingredients',
-                        trailing: optional,
-                        child: _EditableList(
-                          lines: _ingredients,
-                          itemLabel: 'Ingredient',
-                          hint: 'e.g. 2 cups flour',
-                          addLabel: 'Add ingredient',
-                          fieldKeyPrefix: 'ingredient',
-                          scrollPadding: _scrollPadding,
-                          onAdd: () => _addLine(_ingredients),
-                          onRemove: (i) => _removeLine(_ingredients, i),
-                          onSubmitted: _onIngredientSubmitted,
-                          onChanged: () => setState(() {}),
-                        ),
-                      ),
-                      // 3. Instructions
-                      _Section(
-                        step: 3,
-                        title: 'Cooking instructions',
-                        trailing: optional,
-                        child: _EditableList(
-                          lines: _steps,
-                          itemLabel: 'Step',
-                          hint: 'Describe this step',
-                          addLabel: 'Add step',
-                          numbered: true,
-                          multiline: true,
-                          fieldKeyPrefix: 'step',
-                          scrollPadding: _scrollPadding,
-                          onAdd: () => _addLine(_steps),
-                          onRemove: (i) => _removeLine(_steps, i),
-                          onChanged: () => setState(() {}),
-                        ),
-                      ),
-                      // 4. Pictures
-                      _Section(
-                        step: 4,
-                        title: 'Pictures',
-                        trailing: Text(
-                          'Optional · ${_photos.length}/${Recipe.maxPhotos}',
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                        child: Wrap(
-                          spacing: 10,
-                          runSpacing: 10,
-                          children: [
-                            for (var i = 0; i < _photos.length; i++)
-                              _PhotoThumb(
-                                photo: _photos[i],
-                                category: _category,
-                                index: i,
-                                onRemove: () =>
-                                    setState(() => _photos.removeAt(i)),
-                              ),
-                            if (_photos.length < Recipe.maxPhotos)
-                              _AddPhotoTile(
-                                busy: _pickingPhotos,
-                                count: _photos.length,
-                                onTap: _pickingPhotos ? null : _addPhotos,
-                              ),
-                          ],
-                        ),
-                      ),
-                      // 5. Details
-                      _Section(
-                        step: 5,
-                        title: 'Details',
-                        trailing: optional,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const _FieldLabel('Category'),
-                            Wrap(
-                              spacing: 8,
-                              runSpacing: 8,
-                              children: [
-                                for (final c in RecipeCategory.values)
-                                  ChoiceChip(
-                                    avatar: Icon(c.icon, size: 18),
-                                    label: Text(c.label),
-                                    selected: _category == c,
-                                    tooltip: _category == c
-                                        ? 'Tap again to clear'
-                                        : null,
-                                    // Tap the selected chip again to clear it.
-                                    onSelected: (sel) => setState(
-                                      () => _category = sel ? c : null,
-                                    ),
-                                  ),
-                              ],
-                            ),
-                            const SizedBox(height: 18),
-                            const _FieldLabel('Difficulty'),
-                            SizedBox(
-                              width: double.infinity,
-                              child: SegmentedButton<Difficulty>(
-                                showSelectedIcon: false,
-                                emptySelectionAllowed: true,
-                                segments: [
-                                  for (final d in Difficulty.values)
-                                    ButtonSegment(
-                                      value: d,
-                                      label: Text(d.label),
-                                    ),
-                                ],
-                                selected: {?_difficulty},
-                                onSelectionChanged: (s) => setState(
-                                  () =>
-                                      _difficulty = s.isEmpty ? null : s.first,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 18),
-                            Row(
-                              children: [
-                                const _FieldLabel('Rating'),
-                                const Spacer(),
-                                if (_rating > 0)
-                                  TextButton(
-                                    onPressed: () =>
-                                        setState(() => _rating = 0),
-                                    child: const Text('Clear rating'),
-                                  ),
-                              ],
-                            ),
-                            StarRating(
-                              rating: _rating,
-                              size: 30,
-                              onChanged: (v) => setState(() => _rating = v),
-                            ),
-                            const SizedBox(height: 14),
-                            SizedBox(
-                              width: 180,
-                              child: TextFormField(
-                                controller: _servings,
-                                keyboardType: TextInputType.number,
-                                textInputAction: TextInputAction.done,
-                                scrollPadding: _scrollPadding,
-                                onChanged: (_) => setState(() {}),
-                                onFieldSubmitted: (_) => _dismissKeyboard(),
-                                decoration: const InputDecoration(
-                                  labelText: 'Servings',
-                                ),
-                                validator: Validators.optionalNumber,
-                              ),
-                            ),
-                            const SizedBox(height: 10),
-                            SwitchListTile(
-                              contentPadding: EdgeInsets.zero,
-                              title: const Text('Favorite'),
-                              subtitle: const Text(
-                                'Show it with the Favorites filter',
-                              ),
-                              value: _favorite,
-                              onChanged: (v) => setState(() => _favorite = v),
-                            ),
-                          ],
-                        ),
-                      ),
+                      ...writing,
+                      ...extras,
                       const SizedBox(height: 8),
-                      FilledButton.icon(
-                        key: const Key('saveRecipeBottomButton'),
-                        onPressed: _saving ? null : _save,
-                        icon: const Icon(Icons.check),
-                        label: Text(_isEdit ? 'Save changes' : 'Save recipe'),
-                      ),
+                      saveButton,
                     ],
-                  ),
-                ),
+                  );
+                },
               ),
             ),
           ),

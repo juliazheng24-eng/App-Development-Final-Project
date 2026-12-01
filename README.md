@@ -29,8 +29,8 @@ App Development final project by Julia Zheng.
 | **Auth** – email / password | Sign up, sign in, password reset (`lib/services/auth_service.dart`) |
 | **Data sync** – real time | Firestore snapshot streams (`lib/services/recipe_repository.dart`) |
 | **Brand** – name, logo | Cookly; fork/spoon/knife logo (`apps/cookly/scripts/generate_icons.py`) |
-| **Responsive** – screen size | Full width on phones/tablets, centered column on desktop; responsive landing page |
-| **Tests** – manual, automated, unit | `docs/MANUAL_TESTS.md`; 40 Flutter unit/widget tests; 14 security-rule tests |
+| **Responsive** – screen size | Adapts to every width: bottom bar + 1 column on phones; side rail + multi-column grid and two-column pages on tablets, laptops and TVs; responsive landing page |
+| **Tests** – manual, automated, unit | `docs/MANUAL_TESTS.md`; 41 Flutter unit/widget tests; 14 security-rule tests |
 | **Accessibility** – keyboard | Keyboard "Next" flow, labelled fields, 48 px targets, skip link + focus rings on the landing page |
 | **CI/CD** – verify/lint, publish, GitHub Actions | `.github/workflows/ci-cd.yml` (format, analyze, ESLint, html-validate, tests → build → deploy) |
 | **Functionality** – 6+ features | 7 features (below) |

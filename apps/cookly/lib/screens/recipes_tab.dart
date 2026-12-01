@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../models/recipe.dart';
 import '../services/recipe_repository.dart';
+import '../utils/layout.dart';
 import '../utils/recipe_filters.dart';
 import '../widgets/category_icon.dart';
 import '../widgets/recipe_widgets.dart';
@@ -57,81 +58,79 @@ class _RecipesTabState extends State<RecipesTab> {
         icon: const Icon(Icons.add),
         label: const Text('New recipe'),
       ),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 760),
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-                child: SearchBar(
-                  key: const Key('recipeSearch'),
-                  controller: _search,
-                  hintText: 'Search recipes by title',
-                  elevation: const WidgetStatePropertyAll(0),
-                  backgroundColor: WidgetStatePropertyAll(
-                    Theme.of(context).colorScheme.surface,
-                  ),
-                  side: WidgetStatePropertyAll(
-                    BorderSide(
-                      color: Theme.of(context).colorScheme.outlineVariant,
-                    ),
-                  ),
-                  leading: const Icon(Icons.search),
-                  trailing: [
-                    if (_search.text.isNotEmpty)
-                      IconButton(
-                        tooltip: 'Clear search',
-                        icon: const Icon(Icons.close),
-                        onPressed: () => setState(_search.clear),
-                      ),
-                  ],
-                  onChanged: (_) => setState(() {}),
-                ),
+      // Fills the whole width: the list becomes a multi-column grid on
+      // wider screens (see ResponsiveGrid).
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+            child: SearchBar(
+              key: const Key('recipeSearch'),
+              controller: _search,
+              hintText: 'Search recipes by title',
+              // The default SearchBar stops at 800px; let it span the page.
+              constraints: const BoxConstraints(minHeight: 56),
+              elevation: const WidgetStatePropertyAll(0),
+              backgroundColor: WidgetStatePropertyAll(
+                Theme.of(context).colorScheme.surface,
               ),
-              // A Row in a horizontal scroll view lets each chip size itself
-              // (a fixed-height ListView squeezed the chips and clipped labels).
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Row(
-                  children: [
-                    FilterChip(
-                      key: const Key('favoritesFilter'),
-                      avatar: Icon(
-                        _favoritesOnly ? Icons.favorite : Icons.favorite_border,
-                        size: 18,
-                        color: const Color(0xFFD9776B),
-                      ),
-                      showCheckmark: false,
-                      label: const Text('Favorites'),
-                      selected: _favoritesOnly,
-                      onSelected: (v) => setState(() => _favoritesOnly = v),
-                    ),
-                    const SizedBox(width: 8),
-                    ChoiceChip(
-                      label: const Text('All'),
-                      selected: _category == null,
-                      onSelected: (_) => setState(() => _category = null),
-                    ),
-                    for (final c in RecipeCategory.values) ...[
-                      const SizedBox(width: 8),
-                      ChoiceChip(
-                        avatar: Icon(c.icon, size: 18),
-                        label: Text(c.label),
-                        selected: _category == c,
-                        onSelected: (sel) =>
-                            setState(() => _category = sel ? c : null),
-                      ),
-                    ],
-                  ],
-                ),
+              side: WidgetStatePropertyAll(
+                BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
               ),
-              const SizedBox(height: 8),
-              Expanded(child: _buildList(context, state, visible, uid, repo)),
-            ],
+              leading: const Icon(Icons.search),
+              trailing: [
+                if (_search.text.isNotEmpty)
+                  IconButton(
+                    tooltip: 'Clear search',
+                    icon: const Icon(Icons.close),
+                    onPressed: () => setState(_search.clear),
+                  ),
+              ],
+              onChanged: (_) => setState(() {}),
+            ),
           ),
-        ),
+          // A Row in a horizontal scroll view lets each chip size itself
+          // (a fixed-height ListView squeezed the chips and clipped labels).
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              children: [
+                FilterChip(
+                  key: const Key('favoritesFilter'),
+                  avatar: Icon(
+                    _favoritesOnly ? Icons.favorite : Icons.favorite_border,
+                    size: 18,
+                    color: const Color(0xFFD9776B),
+                  ),
+                  showCheckmark: false,
+                  label: const Text('Favorites'),
+                  selected: _favoritesOnly,
+                  onSelected: (v) => setState(() => _favoritesOnly = v),
+                ),
+                const SizedBox(width: 8),
+                ChoiceChip(
+                  label: const Text('All'),
+                  selected: _category == null,
+                  onSelected: (_) => setState(() => _category = null),
+                ),
+                for (final c in RecipeCategory.values) ...[
+                  const SizedBox(width: 8),
+                  ChoiceChip(
+                    avatar: Icon(c.icon, size: 18),
+                    label: Text(c.label),
+                    selected: _category == c,
+                    onSelected: (sel) =>
+                        setState(() => _category = sel ? c : null),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(height: 8),
+          Expanded(child: _buildList(context, state, visible, uid, repo)),
+        ],
       ),
     );
   }
@@ -177,19 +176,18 @@ class _RecipesTabState extends State<RecipesTab> {
             : 'Try a different search or category.',
       );
     }
-    return ListView.separated(
+    return ResponsiveGrid(
+      key: const Key('recipeGrid'),
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
-      itemCount: visible.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 10),
-      itemBuilder: (context, i) {
-        final r = visible[i];
-        return RecipeCard(
-          key: ValueKey(r.id),
-          recipe: r,
-          onTap: () => openRecipe(context, uid, r.id),
-          onFavoriteToggle: () => repo.setFavorite(uid, r.id, !r.favorite),
-        );
-      },
+      children: [
+        for (final r in visible)
+          RecipeCard(
+            key: ValueKey(r.id),
+            recipe: r,
+            onTap: () => openRecipe(context, uid, r.id),
+            onFavoriteToggle: () => repo.setFavorite(uid, r.id, !r.favorite),
+          ),
+      ],
     );
   }
 }
