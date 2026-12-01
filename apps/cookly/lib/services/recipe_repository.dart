@@ -56,6 +56,14 @@ class RecipeRepository {
   Future<void> markViewed(String uid, String id) =>
       _recipes(uid).doc(id).update({'lastViewedAt': Timestamp.now()});
 
+  /// "I cooked this!" — counts toward Little Chef Badges.
+  Future<void> markCooked(String uid, String id) => _recipes(uid)
+      .doc(id)
+      .update({
+        'timesCooked': FieldValue.increment(1),
+        'lastCookedAt': Timestamp.now(),
+      });
+
   /// Clears the recently viewed history.
   Future<void> clearRecentlyViewed(String uid) async {
     final viewed = await _recipes(uid)

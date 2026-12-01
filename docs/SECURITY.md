@@ -3,7 +3,7 @@
 ## Who can access what
 | Data | Path | Who can read | Who can write |
 |---|---|---|---|
-| Profile + theme | `users/{uid}` | that user | that user |
+| Profile, theme, earned badges | `users/{uid}` | that user | that user |
 | Recipes | `users/{uid}/recipes/{id}` | that user | that user (validated) |
 | Anything else | — | nobody | nobody |
 

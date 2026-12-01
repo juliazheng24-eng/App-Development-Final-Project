@@ -13,11 +13,14 @@ service cloud.firestore {
       return data.keys().hasAll(['title'])
         && data.title is string && data.title.trim().size() > 0 && data.title.size() <= 120
         && (!('category' in data) || data.category == null
-            || data.category in ['breakfast', 'lunch', 'dinner', 'snack', 'drinks'])
+            || data.category in ['breakfast', 'lunch', 'dinner', 'dessert', 'snack', 'drinks'])
         && (!('difficulty' in data) || data.difficulty == null
             || data.difficulty in ['easy', 'medium', 'hard'])
         && (!('rating' in data) || (data.rating is int && data.rating >= 0 && data.rating <= 5))
         && (!('favorite' in data) || data.favorite is bool)
+        // "I cooked this!" counter for Little Chef Badges.
+        && (!('timesCooked' in data) || (data.timesCooked is int && data.timesCooked >= 0))
+        && (!('lastCookedAt' in data) || data.lastCookedAt == null || data.lastCookedAt is timestamp)
         && (!('ingredients' in data) || (data.ingredients is list && data.ingredients.size() <= 100))
         && (!('instructions' in data) || (data.instructions is list && data.instructions.size() <= 100))
         && (!('photos' in data) || (data.photos is list && data.photos.size() <= 4));

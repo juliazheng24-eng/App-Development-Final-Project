@@ -10,6 +10,7 @@ extension RecipeCategoryIcon on RecipeCategory {
     RecipeCategory.breakfast => Icons.egg_alt_outlined,
     RecipeCategory.lunch => Icons.lunch_dining_outlined,
     RecipeCategory.dinner => Icons.dinner_dining_outlined,
+    RecipeCategory.dessert => Icons.cake_outlined,
     RecipeCategory.snack => Icons.cookie_outlined,
     RecipeCategory.drinks => Icons.local_cafe_outlined,
   };

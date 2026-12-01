@@ -28,7 +28,7 @@ Welcome! This file provides instructions, conventions, and strict operational gu
 ## 1. Project Overview
 - **Project Name:** App Development Final Project - Julia Zheng
 - **Author:** Julia Zheng
-- **App:** Cookly — a cooking app where each user saves, organizes, favorites, rates and searches their own recipes, with real-time sync, light/dark mode and a matcha/beige theme.
+- **App:** Cookly — a cooking app where each user saves, organizes, favorites, rates and searches their own recipes, earns Little Chef Badges, with real-time sync, light/dark mode and a matcha/beige theme.
 - **Firebase project:** `cookly-app-9564` (Spark/free plan). Recipe photos are compressed and stored inside Firestore documents (no Firebase Storage).
 - **Live site:** https://cookly-app-9564.web.app (landing page) and https://cookly-app-9564.web.app/app/ (the app).
 - **GitHub:** `juliazheng24-eng/App-Development-Final-Project` (private).

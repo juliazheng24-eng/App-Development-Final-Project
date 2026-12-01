@@ -5,6 +5,8 @@ import 'package:provider/provider.dart';
 import '../models/recipe.dart';
 import '../services/auth_service.dart';
 import '../services/theme_controller.dart';
+import '../widgets/badge_shelf.dart';
+import 'badge_watcher.dart';
 import '../utils/layout.dart';
 import '../widgets/category_icon.dart';
 import '../widgets/cookly_logo.dart';
@@ -147,6 +149,11 @@ class SettingsTab extends StatelessWidget {
                   ],
                 ),
               ),
+            ),
+            const SizedBox(height: 20),
+            BadgeShelf(
+              recipes: recipes,
+              earnedAt: context.watch<AwardedBadges>().earnedAt,
             ),
           ];
 

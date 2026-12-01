@@ -5,6 +5,7 @@ enum RecipeCategory {
   breakfast('Breakfast'),
   lunch('Lunch'),
   dinner('Dinner'),
+  dessert('Dessert'),
   snack('Snack'),
   drinks('Drinks');
 
@@ -56,6 +57,8 @@ class Recipe {
     this.createdAt,
     this.updatedAt,
     this.lastViewedAt,
+    this.timesCooked = 0,
+    this.lastCookedAt,
   });
 
   /// Max number of photos per recipe (photos are stored in the document).
@@ -81,6 +84,13 @@ class Recipe {
   /// When the user last opened this recipe (Feature 5).
   final DateTime? lastViewedAt;
 
+  /// How many times the user tapped "I cooked this!" (Little Chef Badges).
+  /// Updated only by [RecipeRepository.markCooked], never by the edit form.
+  final int timesCooked;
+  final DateTime? lastCookedAt;
+
+  bool get hasBeenCooked => timesCooked > 0;
+
   Recipe copyWith({
     String? id,
     String? title,
@@ -95,6 +105,8 @@ class Recipe {
     DateTime? createdAt,
     DateTime? updatedAt,
     DateTime? lastViewedAt,
+    int? timesCooked,
+    DateTime? lastCookedAt,
   }) {
     return Recipe(
       id: id ?? this.id,
@@ -110,10 +122,14 @@ class Recipe {
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       lastViewedAt: lastViewedAt ?? this.lastViewedAt,
+      timesCooked: timesCooked ?? this.timesCooked,
+      lastCookedAt: lastCookedAt ?? this.lastCookedAt,
     );
   }
 
-  /// Fields written to Firestore (timestamps are handled by the repository).
+  /// Fields written to Firestore by the add/edit form. Timestamps and the
+  /// cooked counter are handled by the repository, so editing a recipe
+  /// never resets them.
   Map<String, dynamic> toMap() => {
     'title': title.trim(),
     'titleLower': title.trim().toLowerCase(),
@@ -154,6 +170,10 @@ class Recipe {
       createdAt: time(map['createdAt']),
       updatedAt: time(map['updatedAt']),
       lastViewedAt: time(map['lastViewedAt']),
+      timesCooked: map['timesCooked'] is num
+          ? (map['timesCooked'] as num).round().clamp(0, 1 << 30)
+          : 0,
+      lastCookedAt: time(map['lastCookedAt']),
     );
   }
 }

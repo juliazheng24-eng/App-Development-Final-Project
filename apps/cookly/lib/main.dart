@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import 'firebase_options.dart';
 import 'screens/auth_gate.dart';
 import 'services/auth_service.dart';
+import 'services/badge_service.dart';
 import 'services/recipe_repository.dart';
 import 'services/theme_controller.dart';
 import 'theme/app_theme.dart';
@@ -36,6 +37,7 @@ class CooklyApp extends StatelessWidget {
           create: (_) => AuthService(auth: auth, firestore: firestore),
         ),
         Provider(create: (_) => RecipeRepository(firestore)),
+        Provider(create: (_) => BadgeService(firestore)),
         ChangeNotifierProvider(create: (_) => ThemeController(firestore)),
       ],
       child: Consumer<ThemeController>(

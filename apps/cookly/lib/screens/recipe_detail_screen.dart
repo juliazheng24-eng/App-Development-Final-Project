@@ -177,6 +177,8 @@ class _RecipeDetailView extends StatelessWidget {
                 ),
               ],
             ),
+            const SizedBox(height: 14),
+            _CookedButton(uid: uid, recipe: recipe),
           ];
           final cooking = <Widget>[
             _Heading('Ingredients', count: recipe.ingredients.length),
@@ -229,6 +231,67 @@ class _RecipeDetailView extends StatelessWidget {
           );
         },
       ),
+    );
+  }
+}
+
+/// "I cooked this!" — counts the dish toward Little Chef Badges.
+class _CookedButton extends StatefulWidget {
+  const _CookedButton({required this.uid, required this.recipe});
+
+  final String uid;
+  final Recipe recipe;
+
+  @override
+  State<_CookedButton> createState() => _CookedButtonState();
+}
+
+class _CookedButtonState extends State<_CookedButton> {
+  bool _busy = false;
+
+  Future<void> _cooked() async {
+    setState(() => _busy = true);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await context.read<RecipeRepository>().markCooked(
+        widget.uid,
+        widget.recipe.id,
+      );
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Yum! Marked as cooked.')),
+      );
+    } catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text('Could not save: $e')));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final times = widget.recipe.timesCooked;
+    return Wrap(
+      spacing: 12,
+      runSpacing: 8,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        FilledButton.tonalIcon(
+          key: const Key('cookedButton'),
+          style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
+          onPressed: _busy ? null : _cooked,
+          icon: const Icon(Icons.restaurant),
+          label: const Text('I cooked this!'),
+        ),
+        Text(
+          times == 0
+              ? 'Not cooked yet'
+              : 'Cooked $times time${times == 1 ? '' : 's'}',
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ],
     );
   }
 }

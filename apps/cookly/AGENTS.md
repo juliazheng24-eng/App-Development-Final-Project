@@ -4,7 +4,8 @@ Read the root `AGENTS.md` first (workspace rules, monorepo map, CI).
 
 ## Layout
 - `lib/main.dart` – app entry and providers; `lib/utils/layout.dart` – breakpoints + `ResponsiveGrid` (layouts fill every screen size)
-- `lib/models/` – `Recipe` (only `title` required), `RecipeCategory`, `Difficulty`
+- `lib/models/` – `Recipe` (only `title` required; `timesCooked` set only by `markCooked`), `RecipeCategory` (incl. dessert), `Difficulty`
+- `lib/badges/badges.dart` – Little Chef Badge definitions (pure, unit-tested); `BadgeService` saves earned badges on `users/{uid}.badges`; `screens/badge_watcher.dart` awards them and shows `widgets/badge_celebration.dart` once
 - `lib/services/` – `AuthService`, `RecipeRepository` (Firestore streams = real-time sync), `ThemeController`
 - `lib/screens/` – sign in/up, recipes (rating then A–Z), recent (last viewed first), profile, detail, form
 - `lib/widgets/`, `lib/utils/` – shared UI and pure helpers (filters, validators, error messages)

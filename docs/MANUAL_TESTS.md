@@ -43,6 +43,16 @@ Mark each step ✅ / ❌ and note the date and browser.
 | 3.11 | Search "MATCHA" | Case-insensitive title match |
 | 3.12 | Open 2 recipes, go to Recent | Most recently opened first, "Viewed just now"; Clear empties it |
 
+## 3b. Little Chef Badges 🏅
+| # | Steps | Expected |
+|---|---|---|
+| 3b.1 | Profile → Little Chef Badges | 12 badges; locked ones greyed out with a progress bar ("3 / 10") |
+| 3b.2 | Open a Drinks recipe → **I cooked this!** | "Yum! Marked as cooked"; "Cooked 1 time"; logo + confetti pop up: "Sip Sip Hooray"; disappears after ~3 s (or tap) |
+| 3b.3 | Tap **I cooked this!** again | Count goes up; no second popup for the same badge |
+| 3b.4 | Profile | Badge shows in color with "Earned <date>"; count "1 of 12" |
+| 3b.5 | Save a 10th recipe | "Recipe Collector" pops up once |
+| 3b.6 | Turn on "Reduce motion" (macOS: Accessibility → Display) | Popup appears without confetti or bounce |
+
 ## 4. Real-time sync
 | # | Steps | Expected |
 |---|---|---|

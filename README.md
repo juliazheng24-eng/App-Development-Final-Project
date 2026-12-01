@@ -30,10 +30,10 @@ App Development final project by Julia Zheng.
 | **Data sync** – real time | Firestore snapshot streams (`lib/services/recipe_repository.dart`) |
 | **Brand** – name, logo | Cookly; fork/spoon/knife logo (`apps/cookly/scripts/generate_icons.py`) |
 | **Responsive** – screen size | Adapts to every width: bottom bar + 1 column on phones; side rail + multi-column grid and two-column pages on tablets, laptops and TVs; responsive landing page |
-| **Tests** – manual, automated, unit | `docs/MANUAL_TESTS.md`; 41 Flutter unit/widget tests; 14 security-rule tests |
+| **Tests** – manual, automated, unit | `docs/MANUAL_TESTS.md`; 53 Flutter unit/widget tests; 17 security-rule tests |
 | **Accessibility** – keyboard | Keyboard "Next" flow, labelled fields, 48 px targets, skip link + focus rings on the landing page |
 | **CI/CD** – verify/lint, publish, GitHub Actions | `.github/workflows/ci-cd.yml` (format, analyze, ESLint, html-validate, tests → build → deploy) |
-| **Functionality** – 6+ features | 7 features (below) |
+| **Functionality** – 6+ features | 8 features (below) |
 | **Landing page** – SEO, HTML/JS | `apps/landing` (meta, Open Graph, JSON-LD, sitemap, robots) |
 | **Monorepo** – GitHub | This repository |
 | **Harness** – AGENTS.md, skills | `AGENTS.md` (root + per package), `CLAUDE.md`, `.claude/skills/{verify,publish,firestore-rules}` |
@@ -42,12 +42,13 @@ App Development final project by Julia Zheng.
 
 ## Features
 1. **Save recipes** — title → ingredients → cooking instructions → up to 4 photos, plus optional category, difficulty, rating and servings. Only the title is required.
-2. **Categories** — breakfast, lunch, dinner, snack, drinks.
+2. **Categories** — breakfast, lunch, dinner, dessert, snack, drinks.
 3. **Favorites** — heart recipes and filter to favorites only.
 4. **Search** — by title, case-insensitive.
 5. **Recently viewed** — most recently opened first.
 6. **Difficulty and ratings** — Easy / Medium / Hard and 1–5 stars; lists sort by rating, then A–Z.
 7. **Light and dark mode** — saved to your account.
+8. **Little Chef Badges 🏅** — 12 playful badges for milestones (save 10/50/100 recipes, cook 5/50/100 different dishes with "I cooked this!", cook your first breakfast, lunch, dinner, dessert, snack and drink). Shown only on the Profile page; when one is unlocked, the Cookly fork-spoon-knife logo pops up with confetti for a few seconds.
 
 ## Develop
 

@@ -13,7 +13,9 @@ import {
   doc,
   getDoc,
   getDocs,
+  increment,
   setDoc,
+  Timestamp,
   updateDoc,
 } from 'firebase/firestore';
 
@@ -140,8 +142,35 @@ describe('data validation', () => {
   });
 
   test('only known categories and difficulties are allowed', async () => {
-    await assertFails(setDoc(doc(alice(), 'users/alice/recipes/c'), validRecipe({ category: 'dessert' })));
+    await assertFails(setDoc(doc(alice(), 'users/alice/recipes/c'), validRecipe({ category: 'brunch' })));
     await assertFails(setDoc(doc(alice(), 'users/alice/recipes/d'), validRecipe({ difficulty: 'expert' })));
+  });
+
+  test('dessert is a valid category', async () => {
+    await assertSucceeds(
+      setDoc(doc(alice(), 'users/alice/recipes/cake'), validRecipe({ category: 'dessert' })),
+    );
+  });
+
+  test('"I cooked this!" counter: owner can increment, must be a whole number >= 0', async () => {
+    await assertSucceeds(
+      updateDoc(doc(alice(), 'users/alice/recipes/r1'), {
+        timesCooked: increment(1),
+        lastCookedAt: Timestamp.now(),
+      }),
+    );
+    await assertFails(updateDoc(doc(alice(), 'users/alice/recipes/r1'), { timesCooked: -1 }));
+    await assertFails(updateDoc(doc(alice(), 'users/alice/recipes/r1'), { timesCooked: 'lots' }));
+    await assertFails(updateDoc(doc(bob(), 'users/alice/recipes/r1'), { timesCooked: increment(1) }));
+  });
+
+  test('badges are saved on your own profile only', async () => {
+    await assertSucceeds(
+      setDoc(doc(alice(), 'users/alice'), { badges: { saved_10: Timestamp.now() } }, { merge: true }),
+    );
+    await assertFails(
+      setDoc(doc(bob(), 'users/alice'), { badges: { saved_100: Timestamp.now() } }, { merge: true }),
+    );
   });
 
   test('at most 4 photos per recipe', async () => {

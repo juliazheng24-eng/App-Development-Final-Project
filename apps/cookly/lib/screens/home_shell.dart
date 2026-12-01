@@ -6,6 +6,7 @@ import '../models/recipe.dart';
 import '../services/recipe_repository.dart';
 import '../utils/layout.dart';
 import '../widgets/cookly_logo.dart';
+import 'badge_watcher.dart';
 import 'recent_tab.dart';
 import 'recipes_tab.dart';
 import 'settings_tab.dart';
@@ -41,77 +42,80 @@ class _HomeShellState extends State<HomeShell> {
           catchError: (_, error) => RecipesState.error(error),
         ),
       ],
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final width = constraints.maxWidth;
-          final body = IndexedStack(index: _tab, children: tabs);
-          // Phones: bottom navigation bar.
-          if (width < Breakpoints.medium) {
+      // Awards Little Chef Badges and pops up the celebration.
+      child: BadgeWatcher(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final width = constraints.maxWidth;
+            final body = IndexedStack(index: _tab, children: tabs);
+            // Phones: bottom navigation bar.
+            if (width < Breakpoints.medium) {
+              return Scaffold(
+                body: body,
+                bottomNavigationBar: NavigationBar(
+                  selectedIndex: _tab,
+                  onDestinationSelected: _select,
+                  destinations: [
+                    for (final d in _destinations)
+                      NavigationDestination(
+                        icon: Icon(d.icon),
+                        selectedIcon: Icon(d.selectedIcon),
+                        label: d.label,
+                      ),
+                  ],
+                ),
+              );
+            }
+            // Tablets, laptops, desktops, TVs: side rail + full-width content.
+            final extended = width >= Breakpoints.large;
             return Scaffold(
-              body: body,
-              bottomNavigationBar: NavigationBar(
-                selectedIndex: _tab,
-                onDestinationSelected: _select,
-                destinations: [
-                  for (final d in _destinations)
-                    NavigationDestination(
-                      icon: Icon(d.icon),
-                      selectedIcon: Icon(d.selectedIcon),
-                      label: d.label,
+              body: SafeArea(
+                child: Row(
+                  children: [
+                    NavigationRail(
+                      selectedIndex: _tab,
+                      onDestinationSelected: _select,
+                      extended: extended,
+                      minExtendedWidth: 200,
+                      labelType: extended
+                          ? NavigationRailLabelType.none
+                          : NavigationRailLabelType.all,
+                      leading: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        child: extended
+                            ? const Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  CooklyLogo(size: 40),
+                                  SizedBox(width: 10),
+                                  Text(
+                                    'Cookly',
+                                    style: TextStyle(
+                                      fontSize: 20,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ],
+                              )
+                            : const CooklyLogo(size: 40),
+                      ),
+                      destinations: [
+                        for (final d in _destinations)
+                          NavigationRailDestination(
+                            icon: Icon(d.icon),
+                            selectedIcon: Icon(d.selectedIcon),
+                            label: Text(d.label),
+                          ),
+                      ],
                     ),
-                ],
+                    const VerticalDivider(width: 1),
+                    Expanded(child: body),
+                  ],
+                ),
               ),
             );
-          }
-          // Tablets, laptops, desktops, TVs: side rail + full-width content.
-          final extended = width >= Breakpoints.large;
-          return Scaffold(
-            body: SafeArea(
-              child: Row(
-                children: [
-                  NavigationRail(
-                    selectedIndex: _tab,
-                    onDestinationSelected: _select,
-                    extended: extended,
-                    minExtendedWidth: 200,
-                    labelType: extended
-                        ? NavigationRailLabelType.none
-                        : NavigationRailLabelType.all,
-                    leading: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      child: extended
-                          ? const Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                CooklyLogo(size: 40),
-                                SizedBox(width: 10),
-                                Text(
-                                  'Cookly',
-                                  style: TextStyle(
-                                    fontSize: 20,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ],
-                            )
-                          : const CooklyLogo(size: 40),
-                    ),
-                    destinations: [
-                      for (final d in _destinations)
-                        NavigationRailDestination(
-                          icon: Icon(d.icon),
-                          selectedIcon: Icon(d.selectedIcon),
-                          label: Text(d.label),
-                        ),
-                    ],
-                  ),
-                  const VerticalDivider(width: 1),
-                  Expanded(child: body),
-                ],
-              ),
-            ),
-          );
-        },
+          },
+        ),
       ),
     );
   }

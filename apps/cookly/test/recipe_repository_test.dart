@@ -69,4 +69,18 @@ void main() {
     await repo.deleteRecipe('alice', id);
     expect(await repo.watchRecipe('alice', id).first, isNull);
   });
+
+  test('"I cooked this!" counts up and editing keeps the count', () async {
+    final id = await repo.addRecipe('alice', const Recipe(title: 'Pancakes'));
+    await repo.markCooked('alice', id);
+    await repo.markCooked('alice', id);
+    var r = (await repo.watchRecipe('alice', id).first)!;
+    expect(r.timesCooked, 2);
+    expect(r.lastCookedAt, isNotNull);
+
+    await repo.updateRecipe('alice', r.copyWith(title: 'Fluffy pancakes'));
+    r = (await repo.watchRecipe('alice', id).first)!;
+    expect(r.title, 'Fluffy pancakes');
+    expect(r.timesCooked, 2);
+  });
 }

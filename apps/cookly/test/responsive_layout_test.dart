@@ -2,6 +2,7 @@ import 'package:cookly/models/recipe.dart';
 import 'package:cookly/screens/home_shell.dart';
 import 'package:cookly/screens/sign_in_screen.dart';
 import 'package:cookly/services/auth_service.dart';
+import 'package:cookly/services/badge_service.dart';
 import 'package:cookly/services/recipe_repository.dart';
 import 'package:cookly/services/theme_controller.dart';
 import 'package:cookly/theme/app_theme.dart';
@@ -44,6 +45,7 @@ void main() {
             create: (_) => AuthService(auth: auth, firestore: db),
           ),
           Provider.value(value: repo),
+          Provider(create: (_) => BadgeService(db)),
           ChangeNotifierProvider(create: (_) => ThemeController(db)),
         ],
         child: MaterialApp(theme: AppTheme.light, home: home),
