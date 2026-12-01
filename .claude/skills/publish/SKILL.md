@@ -16,6 +16,9 @@ Publishing is automatic. Every push to `main` runs `.github/workflows/ci-cd.yml`
    ```
 4. Confirm the live site: `curl -sI https://cookly-app-9564.web.app/ | head -1` and open `/app/`.
 
+## Caching (don't break updates)
+Flutter web file names (`main.dart.js`, `flutter_bootstrap.js`, `/app/` itself) stay the same between releases, so `firebase.json` sends `Cache-Control: no-cache` for everything except images and fonts. Browsers then re-check each file (cheap, thanks to ETags) and always get the newest release. Never add a long `max-age` to `.js`, `.css`, `.json`, `.html` or `.wasm` files — users would keep running an old version.
+
 ## How CI authenticates (keyless)
 - GitHub OIDC → Workload Identity Federation pool `github` / provider `github-oidc` in project `cookly-app-9564`.
 - Only the repo `juliazheng24-eng/App-Development-Final-Project` may impersonate the service account `github-deployer@cookly-app-9564.iam.gserviceaccount.com`.
