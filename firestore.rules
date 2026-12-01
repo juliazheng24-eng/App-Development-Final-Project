@@ -9,12 +9,15 @@ service cloud.firestore {
     }
 
     function validRecipe(data) {
-      return data.keys().hasAll(['title', 'category', 'difficulty', 'rating', 'favorite'])
-        && data.title is string && data.title.size() > 0 && data.title.size() <= 120
-        && data.category in ['breakfast', 'lunch', 'dinner', 'snack', 'drinks']
-        && data.difficulty in ['easy', 'medium', 'hard']
-        && data.rating is int && data.rating >= 0 && data.rating <= 5
-        && data.favorite is bool
+      // Only the title is required; everything else is optional.
+      return data.keys().hasAll(['title'])
+        && data.title is string && data.title.trim().size() > 0 && data.title.size() <= 120
+        && (!('category' in data) || data.category == null
+            || data.category in ['breakfast', 'lunch', 'dinner', 'snack', 'drinks'])
+        && (!('difficulty' in data) || data.difficulty == null
+            || data.difficulty in ['easy', 'medium', 'hard'])
+        && (!('rating' in data) || (data.rating is int && data.rating >= 0 && data.rating <= 5))
+        && (!('favorite' in data) || data.favorite is bool)
         && (!('ingredients' in data) || (data.ingredients is list && data.ingredients.size() <= 100))
         && (!('instructions' in data) || (data.instructions is list && data.instructions.size() <= 100))
         && (!('photos' in data) || (data.photos is list && data.photos.size() <= 4));

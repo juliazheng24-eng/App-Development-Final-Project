@@ -22,25 +22,45 @@ class StarRating extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final muted = Theme.of(context).colorScheme.outline;
-    return Semantics(
-      label: 'Rated $rating out of 5 stars',
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: List.generate(5, (i) {
-          final filled = i < rating;
-          final icon = Icon(
-            filled ? Icons.star_rounded : Icons.star_outline_rounded,
-            size: size,
-            color: filled ? CooklyColors.star : muted,
-          );
-          if (onChanged == null) return icon;
-          return InkResponse(
-            radius: size,
-            onTap: () => onChanged!(rating == i + 1 ? 0 : i + 1),
-            child: Padding(padding: const EdgeInsets.all(2), child: icon),
-          );
-        }),
-      ),
+    Icon star(int i) => Icon(
+      i < rating ? Icons.star_rounded : Icons.star_outline_rounded,
+      size: size,
+      color: i < rating ? CooklyColors.star : muted,
+    );
+
+    // Read-only: one label for the whole row.
+    if (onChanged == null) {
+      return Semantics(
+        label: rating == 0 ? 'Not rated' : 'Rated $rating out of 5 stars',
+        excludeSemantics: true,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: List.generate(5, star),
+        ),
+      );
+    }
+
+    // Interactive: each star is its own 48px button for touch and
+    // screen readers ("Rate 3 stars", selected when it's the current one).
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: List.generate(5, (i) {
+        final value = i + 1;
+        return Semantics(
+          button: true,
+          selected: rating == value,
+          label: 'Rate $value star${value == 1 ? '' : 's'}',
+          excludeSemantics: true,
+          child: InkResponse(
+            radius: 24,
+            onTap: () => onChanged!(rating == value ? 0 : value),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+              child: Center(child: star(i)),
+            ),
+          ),
+        );
+      }),
     );
   }
 }
@@ -171,15 +191,20 @@ class RecipeCard extends StatelessWidget {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    const SizedBox(height: 6),
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 4,
-                      children: [
-                        CategoryPill(category: recipe.category),
-                        DifficultyPill(difficulty: recipe.difficulty),
-                      ],
-                    ),
+                    if (recipe.category != null ||
+                        recipe.difficulty != null) ...[
+                      const SizedBox(height: 6),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 4,
+                        children: [
+                          if (recipe.category != null)
+                            CategoryPill(category: recipe.category!),
+                          if (recipe.difficulty != null)
+                            DifficultyPill(difficulty: recipe.difficulty!),
+                        ],
+                      ),
+                    ],
                     const SizedBox(height: 6),
                     Row(
                       children: [

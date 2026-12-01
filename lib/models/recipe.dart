@@ -1,6 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-/// Meal category a recipe belongs to (Feature 2).
+/// Meal category a recipe belongs to (Feature 2). Optional on a recipe.
 enum RecipeCategory {
   breakfast('Breakfast'),
   lunch('Lunch'),
@@ -11,11 +11,16 @@ enum RecipeCategory {
   const RecipeCategory(this.label);
   final String label;
 
-  static RecipeCategory fromName(Object? name) => RecipeCategory.values
-      .firstWhere((c) => c.name == name, orElse: () => RecipeCategory.dinner);
+  /// The matching category, or null when unset or unknown.
+  static RecipeCategory? fromName(Object? name) {
+    for (final c in RecipeCategory.values) {
+      if (c.name == name) return c;
+    }
+    return null;
+  }
 }
 
-/// How hard a recipe is to cook (Feature 6).
+/// How hard a recipe is to cook (Feature 6). Optional on a recipe.
 enum Difficulty {
   easy('Easy'),
   medium('Medium'),
@@ -24,46 +29,18 @@ enum Difficulty {
   const Difficulty(this.label);
   final String label;
 
-  static Difficulty fromName(Object? name) => Difficulty.values.firstWhere(
-    (d) => d.name == name,
-    orElse: () => Difficulty.easy,
-  );
-}
-
-/// Optional nutrition facts, per serving.
-class Nutrition {
-  const Nutrition({this.calories, this.protein, this.carbs, this.fat});
-
-  final int? calories;
-  final double? protein;
-  final double? carbs;
-  final double? fat;
-
-  bool get isEmpty =>
-      calories == null && protein == null && carbs == null && fat == null;
-
-  Map<String, dynamic> toMap() => {
-    'calories': calories,
-    'protein': protein,
-    'carbs': carbs,
-    'fat': fat,
-  };
-
-  factory Nutrition.fromMap(Object? raw) {
-    if (raw is! Map) return const Nutrition();
-    double? asDouble(Object? v) => v is num ? v.toDouble() : null;
-    return Nutrition(
-      calories: raw['calories'] is num
-          ? (raw['calories'] as num).round()
-          : null,
-      protein: asDouble(raw['protein']),
-      carbs: asDouble(raw['carbs']),
-      fat: asDouble(raw['fat']),
-    );
+  /// The matching difficulty, or null when unset or unknown.
+  static Difficulty? fromName(Object? name) {
+    for (final d in Difficulty.values) {
+      if (d.name == name) return d;
+    }
+    return null;
   }
 }
 
 /// A recipe saved by one user. Stored at users/{uid}/recipes/{id}.
+///
+/// Only [title] is required; every other field is optional.
 class Recipe {
   const Recipe({
     this.id = '',
@@ -71,12 +48,11 @@ class Recipe {
     this.ingredients = const [],
     this.instructions = const [],
     this.photos = const [],
-    this.category = RecipeCategory.dinner,
-    this.difficulty = Difficulty.easy,
+    this.category,
+    this.difficulty,
     this.rating = 0,
     this.favorite = false,
     this.servings,
-    this.nutrition = const Nutrition(),
     this.createdAt,
     this.updatedAt,
     this.lastViewedAt,
@@ -92,14 +68,13 @@ class Recipe {
 
   /// Compressed JPEG photos, base64-encoded.
   final List<String> photos;
-  final RecipeCategory category;
-  final Difficulty difficulty;
+  final RecipeCategory? category;
+  final Difficulty? difficulty;
 
-  /// Star rating from 0 (unrated) to 5 (Feature 6).
+  /// Star rating from 1 to 5, or 0 when not rated (Feature 6).
   final int rating;
   final bool favorite;
   final int? servings;
-  final Nutrition nutrition;
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
@@ -117,7 +92,6 @@ class Recipe {
     int? rating,
     bool? favorite,
     int? servings,
-    Nutrition? nutrition,
     DateTime? createdAt,
     DateTime? updatedAt,
     DateTime? lastViewedAt,
@@ -133,7 +107,6 @@ class Recipe {
       rating: rating ?? this.rating,
       favorite: favorite ?? this.favorite,
       servings: servings ?? this.servings,
-      nutrition: nutrition ?? this.nutrition,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       lastViewedAt: lastViewedAt ?? this.lastViewedAt,
@@ -147,12 +120,11 @@ class Recipe {
     'ingredients': ingredients,
     'instructions': instructions,
     'photos': photos,
-    'category': category.name,
-    'difficulty': difficulty.name,
+    'category': category?.name,
+    'difficulty': difficulty?.name,
     'rating': rating.clamp(0, 5),
     'favorite': favorite,
     'servings': servings,
-    'nutrition': nutrition.toMap(),
   };
 
   factory Recipe.fromMap(String id, Map<String, dynamic> map) {
@@ -179,7 +151,6 @@ class Recipe {
       servings: map['servings'] is num
           ? (map['servings'] as num).round()
           : null,
-      nutrition: Nutrition.fromMap(map['nutrition']),
       createdAt: time(map['createdAt']),
       updatedAt: time(map['updatedAt']),
       lastViewedAt: time(map['lastViewedAt']),

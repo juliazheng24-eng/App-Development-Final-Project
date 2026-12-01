@@ -15,7 +15,6 @@ void main() {
         rating: 4,
         favorite: true,
         servings: 1,
-        nutrition: Nutrition(calories: 120, protein: 3, carbs: 18.5, fat: 4),
       );
 
       final map = recipe.toMap();
@@ -35,8 +34,6 @@ void main() {
       expect(back.rating, 4);
       expect(back.favorite, isTrue);
       expect(back.servings, 1);
-      expect(back.nutrition.calories, 120);
-      expect(back.nutrition.carbs, 18.5);
     });
 
     test('fromMap tolerates missing or bad fields', () {
@@ -47,12 +44,11 @@ void main() {
         'ingredients': ['ok', 3, null],
       });
       expect(r.title, 'Untitled recipe');
-      expect(r.category, RecipeCategory.dinner);
-      expect(r.difficulty, Difficulty.easy);
+      expect(r.category, isNull);
+      expect(r.difficulty, isNull);
       expect(r.rating, 5);
       expect(r.ingredients, ['ok']);
       expect(r.favorite, isFalse);
-      expect(r.nutrition.isEmpty, isTrue);
       expect(r.lastViewedAt, isNull);
     });
 
@@ -63,6 +59,17 @@ void main() {
         'lastViewedAt': Timestamp.fromDate(t),
       });
       expect(r.lastViewedAt, t);
+    });
+
+    test('a title-only recipe saves with every other field empty', () {
+      final map = const Recipe(title: 'Just a title').toMap();
+      expect(map['title'], 'Just a title');
+      expect(map['category'], isNull);
+      expect(map['difficulty'], isNull);
+      expect(map['rating'], 0);
+      expect(map['ingredients'], isEmpty);
+      expect(map['photos'], isEmpty);
+      expect(map['servings'], isNull);
     });
 
     test('rating is clamped to 0-5 when saving', () {

@@ -47,24 +47,10 @@ class _RecipesTabState extends State<RecipesTab> {
       category: _category,
       favoritesOnly: _favoritesOnly,
     );
-    final name = context.watch<User>().displayName?.split(' ').first;
+    final title = recipesTitle(context.watch<User>().displayName);
 
     return Scaffold(
-      appBar: AppBar(
-        toolbarHeight: 72,
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              name == null || name.isEmpty ? 'Hello!' : 'Hi, $name',
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-            ),
-            const Text('My Recipes'),
-          ],
-        ),
-      ),
+      appBar: AppBar(title: Semantics(header: true, child: Text(title))),
       floatingActionButton: FloatingActionButton.extended(
         key: const Key('addRecipeButton'),
         onPressed: () => _openAdd(uid),

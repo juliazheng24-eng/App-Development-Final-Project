@@ -5,7 +5,7 @@ Built with Flutter and Firebase for the App Development final project by Julia Z
 
 ## Features
 
-1. **Save recipes** — a template of title → ingredients → cooking instructions → pictures (up to 4 photos), plus optional servings and nutrition (calories, protein, carbs, fat).
+1. **Save recipes** — a template of title → ingredients → cooking instructions → pictures (up to 4 photos), plus optional category, difficulty, rating and servings. Only the title is required.
 2. **Categories** — breakfast, lunch, dinner, snack and drinks, with filter chips.
 3. **Favorites** — heart any recipe; favorites sort to the top and can be shown on their own.
 4. **Search** — find recipes by title (case-insensitive).

@@ -36,7 +36,7 @@ class RecipePhoto extends StatelessWidget {
   });
 
   final String? photo;
-  final RecipeCategory category;
+  final RecipeCategory? category;
   final BoxFit fit;
 
   @override
@@ -60,7 +60,7 @@ class RecipePhoto extends StatelessWidget {
       alignment: Alignment.center,
       child: LayoutBuilder(
         builder: (_, c) => Icon(
-          category.icon,
+          category?.icon ?? Icons.restaurant_outlined,
           color: scheme.primary.withValues(alpha: 0.75),
           size: (c.biggest.shortestSide * 0.38).clamp(18, 72),
         ),

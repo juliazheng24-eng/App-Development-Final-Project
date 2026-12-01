@@ -150,8 +150,10 @@ class _RecipeDetailView extends StatelessWidget {
                 runSpacing: 8,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  CategoryPill(category: recipe.category),
-                  DifficultyPill(difficulty: recipe.difficulty),
+                  if (recipe.category != null)
+                    CategoryPill(category: recipe.category!),
+                  if (recipe.difficulty != null)
+                    DifficultyPill(difficulty: recipe.difficulty!),
                   if (recipe.servings != null)
                     Text(
                       'Serves ${recipe.servings}',
@@ -176,10 +178,6 @@ class _RecipeDetailView extends StatelessWidget {
                   ),
                 ],
               ),
-              if (!recipe.nutrition.isEmpty) ...[
-                const SizedBox(height: 22),
-                _NutritionRow(nutrition: recipe.nutrition),
-              ],
               const SizedBox(height: 24),
               _Heading('Ingredients', count: recipe.ingredients.length),
               if (recipe.ingredients.isEmpty)
@@ -270,64 +268,6 @@ class _PhotoGalleryState extends State<_PhotoGallery> {
       ),
     );
   }
-}
-
-class _NutritionRow extends StatelessWidget {
-  const _NutritionRow({required this.nutrition});
-  final Nutrition nutrition;
-
-  @override
-  Widget build(BuildContext context) {
-    String g(double? v) => v == null ? '–' : '${_fmt(v)}g';
-    final items = [
-      ('Calories', nutrition.calories == null ? '–' : '${nutrition.calories}'),
-      ('Protein', g(nutrition.protein)),
-      ('Carbs', g(nutrition.carbs)),
-      ('Fat', g(nutrition.fat)),
-    ];
-    final theme = Theme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Nutrition per serving',
-          style: theme.textTheme.labelLarge?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
-        ),
-        const SizedBox(height: 8),
-        Row(
-          children: [
-            for (final (label, value) in items)
-              Expanded(
-                child: Container(
-                  margin: const EdgeInsets.only(right: 8),
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.primaryContainer,
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: Column(
-                    children: [
-                      Text(
-                        value,
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      Text(label, style: theme.textTheme.bodySmall),
-                    ],
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ],
-    );
-  }
-
-  static String _fmt(double v) =>
-      v == v.roundToDouble() ? v.toInt().toString() : v.toStringAsFixed(1);
 }
 
 /// Ingredients you can tick off while cooking (not saved).

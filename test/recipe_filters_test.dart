@@ -83,4 +83,20 @@ void main() {
     expect(timeAgo(now.subtract(const Duration(days: 2)), now: now), '2d ago');
     expect(timeAgo(now.subtract(const Duration(days: 15)), now: now), '2w ago');
   });
+
+  group('recipesTitle', () {
+    test('uses the first name possessively', () {
+      expect(recipesTitle('Julia Zheng'), "Julia's Recipes");
+      expect(recipesTitle('  Ben  '), "Ben's Recipes");
+    });
+
+    test('names ending in s get a trailing apostrophe', () {
+      expect(recipesTitle('James'), "James' Recipes");
+    });
+
+    test('falls back without a name', () {
+      expect(recipesTitle(null), 'My Recipes');
+      expect(recipesTitle('   '), 'My Recipes');
+    });
+  });
 }

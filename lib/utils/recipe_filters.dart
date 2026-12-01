@@ -48,3 +48,12 @@ String timeAgo(DateTime time, {DateTime? now}) {
   if (diff.inDays < 7) return '${diff.inDays}d ago';
   return '${(diff.inDays / 7).floor()}w ago';
 }
+
+/// Page title from the user's name: "Julia's Recipes" ("James' Recipes"
+/// for names ending in s). Falls back to "My Recipes" with no name.
+String recipesTitle(String? displayName) {
+  final first = displayName?.trim().split(RegExp(r'\s+')).first ?? '';
+  if (first.isEmpty) return 'My Recipes';
+  final possessive = first.toLowerCase().endsWith('s') ? "$first'" : "$first's";
+  return '$possessive Recipes';
+}
